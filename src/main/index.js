@@ -1,5 +1,11 @@
 const { app } = require('electron');
 const { ipcMain } = require('electron');
+
+// Keep ONNX Runtime logs focused on actionable failures (hide non-fatal model warnings).
+if (!process.env.ORT_LOG_SEVERITY_LEVEL) {
+  process.env.ORT_LOG_SEVERITY_LEVEL = '3';
+}
+
 const { setupMediaPermissionHandling } = require('./adapters/permissionAdapter');
 const { RecorderWindowAdapter } = require('./adapters/recorderWindowAdapter');
 const { OverlayWindowAdapter } = require('./adapters/overlayWindowAdapter');

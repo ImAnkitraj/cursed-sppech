@@ -8,9 +8,14 @@ class OverlayWindowAdapter {
   }
 
   create() {
+    const display = screen.getPrimaryDisplay();
+    const bounds = display.bounds;
+
     this.window = new BrowserWindow({
-      width: 360,
-      height: 240,
+      x: bounds.x,
+      y: bounds.y,
+      width: bounds.width,
+      height: bounds.height,
       show: false,
       frame: false,
       transparent: true,
@@ -46,11 +51,13 @@ class OverlayWindowAdapter {
     }
 
     const display = screen.getPrimaryDisplay();
-    const workArea = display.workArea;
-    const bounds = this.window.getBounds();
-    const x = Math.floor(workArea.x + (workArea.width - bounds.width) / 2);
-    const y = Math.floor(workArea.y + (workArea.height - bounds.height) / 2);
-    this.window.setPosition(x, y);
+    const bounds = display.bounds;
+    this.window.setBounds({
+      x: bounds.x,
+      y: bounds.y,
+      width: bounds.width,
+      height: bounds.height
+    });
   }
 
   updateStatus(status) {
