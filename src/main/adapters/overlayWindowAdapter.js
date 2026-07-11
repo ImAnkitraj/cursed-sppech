@@ -1,0 +1,100 @@
+const { BrowserWindow, screen } = require('electron');
+const path = require('path');
+const { CHANNELS, STATUS } = require('../../shared/constants');
+
+class OverlayWindowAdapter {
+  constructor() {
+    this.window = null;
+  }
+
+  create() {
+    this.window = new BrowserWindow({
+      width: 360,
+      height: 240,
+      show: false,
+      frame: false,
+      transparent: true,
+      resizable: false,
+      movable: false,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      skipTaskbar: true,
+      focusable: false,
+      hasShadow: false,
+      webPreferences: {
+        preload: path.join(__dirname, '../../renderer/preload.js'),
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: false
+      }
+    });
+
+    this.window.setAlwaysOnTop(true, 'screen-saver');
+    this.window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    this.window.setIgnoreMouseEvents(true, { forward: true });
+    this.window.loadFile(path.join(__dirname, '../../renderer/overlay.html'));
+
+    this.window.once('ready-to-show', () => {
+      this.positionCenter();
+    });
+  }
+
+  positionCenter() {
+    if (!this.window || this.window.isDestroyed()) {
+      return;
+    }
+
+    const display = screen.getPrimaryDisplay();
+    const workArea = display.workArea;
+    const bounds = this.window.getBounds();
+    const x = Math.floor(workArea.x + (workArea.width - bounds.width) / 2);
+    const y = Math.floor(workArea.y + (workArea.height - bounds.height) / 2);
+    this.window.setPosition(x, y);
+  }
+
+  updateStatus(status) {
+    const state = status && typeof status.state === 'string' ? status.state : STATUS.IDLE;
+
+    if (state === STATUS.IDLE) {
+      this.hide();
+    } else {
+      this.show();
+    }
+
+    this.send(CHANNELS.STATUS_UPDATE, status);
+  }
+
+  show() {
+    if (!this.window || this.window.isDestroyed()) {
+      return;
+    }
+
+    this.positionCenter();
+    if (!this.window.isVisible()) {
+      this.window.showInactive();
+    }
+  }
+
+  hide() {
+    if (!this.window || this.window.isDestroyed()) {
+      return;
+    }
+
+    if (this.window.isVisible()) {
+      this.window.hide();
+    }
+  }
+
+  send(channel, payload) {
+    if (!this.window || this.window.isDestroyed()) {
+      return;
+    }
+
+    this.window.webContents.send(channel, payload);
+  }
+}
+
+module.exports = {
+  OverlayWindowAdapter
+};

@@ -1,0 +1,56 @@
+# Cursed Speech (Electron)
+
+A background dictation helper that listens while you hold `Shift` and types text into the active app.
+
+## Project Structure
+
+- `src/shared/constants.js`: shared constants/contracts for channels, status, and timing
+- `src/main/index.js`: composition root (wiring adapters, services, and controllers)
+- `src/main/adapters/*`: Electron/OS integration adapters (tray, keyboard, window, permissions, AppleScript)
+- `src/main/services/*`: pure application services (ASR, writing, status)
+- `src/main/controllers/ipcController.js`: IPC request handling layer
+- `src/renderer/preload.js`: secure bridge APIs
+- `src/renderer/adapters/electronBridgeAdapter.js`: renderer-side bridge adapter
+- `src/renderer/services/*`: recorder workflow and audio capture services
+- `src/renderer/background.html`: hidden renderer host page
+- `src/renderer/background-recorder.js`: renderer bootstrap
+
+## Run
+
+1. Install dependencies:
+
+   npm install
+
+2. Start app:
+
+   npm start
+
+## Usage
+
+1. Focus any editable text field in your IDE or another app.
+2. Press and hold `Shift` to start recording.
+3. Keep holding `Shift` to stream text in near real-time.
+4. Release `Shift` to finalize the last audio chunk.
+
+## Whisper Model Configuration
+
+You can change the model used for transcription in either of these ways:
+
+1. `package.json` default:
+
+   Set `dictation.whisperModel` in [package.json](package.json), for example:
+
+   `"whisperModel": "Xenova/whisper-base.en"`
+
+2. Environment variable override:
+
+   `WHISPER_MODEL_ID=Xenova/whisper-base.en npm start`
+
+Priority order is: environment variable first, then `package.json`, then built-in default.
+
+## Required macOS Permissions
+
+- Microphone access for Electron
+- Accessibility access for Electron
+
+Grant both in `System Settings > Privacy & Security`.
