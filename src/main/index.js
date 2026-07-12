@@ -1,5 +1,11 @@
 const { app } = require('electron');
 const { ipcMain } = require('electron');
+const path = require('path');
+const dotenv = require('dotenv');
+
+dotenv.config({
+  path: path.resolve(__dirname, '../../.env')
+});
 
 // Keep ONNX Runtime logs focused on actionable failures (hide non-fatal model warnings).
 if (!process.env.ORT_LOG_SEVERITY_LEVEL) {

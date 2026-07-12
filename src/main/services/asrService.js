@@ -19,6 +19,9 @@ class AsrService {
     this.loadError = null;
     this.modelId = getConfiguredWhisperModel();
     this.runtimeOptions = getConfiguredAsrRuntimeOptions();
+
+    console.log('[ASR] Model ID:', this.modelId);
+    console.log('[ASR] Runtime options:', this.runtimeOptions);
   }
 
   buildLoadAttempts() {
