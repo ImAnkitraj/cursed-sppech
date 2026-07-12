@@ -76,7 +76,7 @@ class DictationWorkflowService {
     }
 
     await this.capture.start();
-    await this.reportStatus(STATUS.RECORDING, 'Listening... hold Shift to continue');
+    await this.reportStatus(STATUS.RECORDING, 'Listening... keep holding second Shift press to continue');
 
     this.flushTimer = setInterval(() => {
       this.flushBufferedAudio(false).catch(() => {

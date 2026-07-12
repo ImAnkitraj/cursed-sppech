@@ -57,7 +57,7 @@ function setupBackgroundApp() {
       overlayWindow.setListeningActive(false);
       recorderWindow.notifyPushToTalkStop();
     },
-    onDoubleShift: () => {
+    onCancel: () => {
       overlayWindow.setListeningActive(false);
       writerService.cancelActiveStream();
       recorderWindow.notifyPushToTalkCancel();

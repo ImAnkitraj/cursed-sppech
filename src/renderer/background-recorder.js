@@ -171,7 +171,7 @@ async function beginRecording() {
   scriptNode.connect(muteNode);
   muteNode.connect(audioContext.destination);
   isListening = true;
-  await reportStatus('recording', 'Listening... hold Shift to continue');
+  await reportStatus('recording', 'Listening... keep holding second Shift press to continue');
 
   flushTimer = setInterval(() => {
     flushBufferedAudio(false).catch(() => {

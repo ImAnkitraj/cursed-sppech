@@ -1,6 +1,6 @@
 # Cursed Speech (Electron)
 
-A background dictation helper that listens while you hold `Shift` and types text into the active app.
+A background dictation helper that listens when you double-press `Shift` and hold the second press, then types text into the active app.
 
 ## Project Structure
 
@@ -44,9 +44,10 @@ Artifacts are written to the `dist/` folder.
 ## Usage
 
 1. Focus any editable text field in your IDE or another app.
-2. Press and hold `Shift` to start recording.
-3. Keep holding `Shift` to stream text in near real-time.
+2. Press `Shift` once, then press `Shift` again quickly and hold the second press to start recording.
+3. Keep holding the second `Shift` press to stream text in near real-time.
 4. Release `Shift` to finalize the last audio chunk.
+5. Press `Esc` while recording to cancel immediately.
 
 ## Whisper Model Configuration
 

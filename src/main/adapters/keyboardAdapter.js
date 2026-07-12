@@ -5,15 +5,31 @@ class KeyboardAdapter {
     this.listener = null;
     this.shiftHeld = false;
     this.lastShiftDownAt = 0;
-    this.skipNextShiftUp = false;
     this.doubleShiftWindowMs = 350;
+    this.listeningSessionActive = false;
+    this.skipNextShiftUp = false;
   }
 
-  start({ onShiftDown, onShiftUp, onDoubleShift }) {
+  start({ onShiftDown, onShiftUp, onCancel }) {
     this.listener = new GlobalKeyboardListener();
 
     this.listener.addListener((event) => {
       const keyName = String(event.name || '').toUpperCase();
+
+      if (event.state === 'DOWN' && (keyName.includes('ESC') || keyName.includes('ESCAPE'))) {
+        if (this.listeningSessionActive) {
+          this.listeningSessionActive = false;
+          if (this.shiftHeld) {
+            this.skipNextShiftUp = true;
+          }
+
+          if (typeof onCancel === 'function') {
+            onCancel();
+          }
+        }
+        return;
+      }
+
       if (!keyName.includes('SHIFT')) {
         return;
       }
@@ -25,14 +41,11 @@ class KeyboardAdapter {
         this.shiftHeld = true;
 
         if (isDoubleShift) {
-          this.skipNextShiftUp = true;
-          if (typeof onDoubleShift === 'function') {
-            onDoubleShift();
+          this.listeningSessionActive = true;
+          if (typeof onShiftDown === 'function') {
+            onShiftDown();
           }
-          return;
         }
-
-        onShiftDown();
         return;
       }
 
@@ -44,7 +57,12 @@ class KeyboardAdapter {
           return;
         }
 
-        onShiftUp();
+        if (this.listeningSessionActive) {
+          this.listeningSessionActive = false;
+          if (typeof onShiftUp === 'function') {
+            onShiftUp();
+          }
+        }
       }
     });
   }
