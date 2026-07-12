@@ -44,9 +44,11 @@ function setupBackgroundApp() {
   keyboard = new KeyboardAdapter();
   keyboard.start({
     onShiftDown: () => {
+      overlayWindow.setListeningActive(true);
       recorderWindow.notifyPushToTalkStart();
     },
     onShiftUp: () => {
+      overlayWindow.setListeningActive(false);
       recorderWindow.notifyPushToTalkStop();
     }
   });

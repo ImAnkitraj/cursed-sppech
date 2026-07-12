@@ -5,6 +5,7 @@ const { CHANNELS, STATUS } = require('../../shared/constants');
 class OverlayWindowAdapter {
   constructor() {
     this.window = null;
+    this.listeningActive = false;
   }
 
   create() {
@@ -61,15 +62,21 @@ class OverlayWindowAdapter {
   }
 
   updateStatus(status) {
-    const state = status && typeof status.state === 'string' ? status.state : STATUS.IDLE;
-
-    if (state === STATUS.RECORDING) {
-      this.show();
-    } else {
+    if (!this.listeningActive) {
       this.hide();
     }
 
     this.send(CHANNELS.STATUS_UPDATE, status);
+  }
+
+  setListeningActive(active) {
+    this.listeningActive = Boolean(active);
+
+    if (this.listeningActive) {
+      this.show();
+    } else {
+      this.hide();
+    }
   }
 
   show() {
