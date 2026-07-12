@@ -25,6 +25,22 @@ A background dictation helper that listens while you hold `Shift` and types text
 
    npm start
 
+## Build macOS Desktop App
+
+1. Build an installable macOS package (`.dmg`) and a `.zip` app bundle:
+
+   npm run build:mac
+
+   For both Apple Silicon and Intel outputs:
+
+   npm run build:mac:all
+
+2. Build an unpacked `.app` only (faster, useful for local checks):
+
+   npm run pack:mac
+
+Artifacts are written to the `dist/` folder.
+
 ## Usage
 
 1. Focus any editable text field in your IDE or another app.

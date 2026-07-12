@@ -4,7 +4,10 @@
   "description": "Electron voice-to-document app",
   "main": "src/main/index.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "pack:mac": "electron-builder --mac dir",
+    "build:mac": "electron-builder --mac dmg zip",
+    "build:mac:all": "electron-builder --mac dmg zip --arm64 --x64"
   },
   "keywords": [
     "electron",
@@ -19,6 +22,26 @@
     "node-global-key-listener": "^0.3.0"
   },
   "devDependencies": {
-    "electron": "^31.0.0"
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.cursedspeech.app",
+    "productName": "Cursed Speech",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.productivity",
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    }
   }
 }
