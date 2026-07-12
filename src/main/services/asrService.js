@@ -1,5 +1,5 @@
 const { ASR } = require('../../shared/constants');
-const { getConfiguredWhisperModel } = require('../../shared/config');
+const { getConfiguredWhisperModel, getConfiguredAsrRuntimeOptions } = require('../../shared/config');
 
 function sanitizeTranscription(text) {
   if (typeof text !== 'string') {
@@ -18,6 +18,64 @@ class AsrService {
     this.pipeline = null;
     this.loadError = null;
     this.modelId = getConfiguredWhisperModel();
+    this.runtimeOptions = getConfiguredAsrRuntimeOptions();
+  }
+
+  buildLoadAttempts() {
+    const requested = this.runtimeOptions;
+
+    if (requested.quantized === true) {
+      return [
+        { quantized: true, device: requested.device, dtype: requested.dtype },
+        { quantized: true, device: requested.device },
+        { quantized: true, device: 'cpu' },
+        { quantized: false, device: 'cpu' }
+      ];
+    }
+
+    if (requested.quantized === false) {
+      return [
+        { quantized: false, device: requested.device },
+        { quantized: false, device: 'cpu' },
+        { quantized: true, device: 'cpu' }
+      ];
+    }
+
+    return [
+      { quantized: true, device: requested.device, dtype: requested.dtype },
+      { quantized: true, device: requested.device },
+      { quantized: true, device: 'cpu' },
+      { quantized: false, device: 'cpu' }
+    ];
+  }
+
+  async tryLoadPipeline(pipeline) {
+    const attempts = this.buildLoadAttempts();
+    let lastError = null;
+
+    for (const attempt of attempts) {
+      try {
+        return await pipeline('automatic-speech-recognition', this.modelId, attempt);
+      } catch (error) {
+        lastError = error;
+        const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+
+        if (!message.includes('fetch failed')) {
+          continue;
+        }
+
+        try {
+          return await pipeline('automatic-speech-recognition', this.modelId, {
+            ...attempt,
+            local_files_only: true
+          });
+        } catch (localOnlyError) {
+          lastError = localOnlyError;
+        }
+      }
+    }
+
+    throw lastError || new Error('Unable to initialize ASR pipeline.');
   }
 
   async getPipeline() {
@@ -32,25 +90,8 @@ class AsrService {
     try {
       const { pipeline } = await import('@xenova/transformers');
 
-      try {
-        this.pipeline = await pipeline('automatic-speech-recognition', this.modelId, {
-          quantized: true
-        });
-        return this.pipeline;
-      } catch (primaryError) {
-        const message =
-          primaryError instanceof Error ? primaryError.message.toLowerCase() : String(primaryError).toLowerCase();
-
-        if (!message.includes('fetch failed')) {
-          throw primaryError;
-        }
-
-        this.pipeline = await pipeline('automatic-speech-recognition', this.modelId, {
-          quantized: true,
-          local_files_only: true
-        });
-        return this.pipeline;
-      }
+      this.pipeline = await this.tryLoadPipeline(pipeline);
+      return this.pipeline;
     } catch (error) {
       const rawMessage = error instanceof Error ? error.message : String(error);
       const lower = rawMessage.toLowerCase();

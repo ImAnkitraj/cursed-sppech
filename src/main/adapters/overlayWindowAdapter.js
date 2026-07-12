@@ -63,10 +63,10 @@ class OverlayWindowAdapter {
   updateStatus(status) {
     const state = status && typeof status.state === 'string' ? status.state : STATUS.IDLE;
 
-    if (state === STATUS.IDLE) {
-      this.hide();
-    } else {
+    if (state === STATUS.RECORDING) {
       this.show();
+    } else {
+      this.hide();
     }
 
     this.send(CHANNELS.STATUS_UPDATE, status);

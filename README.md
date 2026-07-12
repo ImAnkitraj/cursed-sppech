@@ -34,19 +34,21 @@ A background dictation helper that listens while you hold `Shift` and types text
 
 ## Whisper Model Configuration
 
-You can change the model used for transcription in either of these ways:
-
-1. `package.json` default:
-
-   Set `dictation.whisperModel` in [package.json](package.json), for example:
-
-   `"whisperModel": "Xenova/whisper-base.en"`
-
-2. Environment variable override:
+You can change the model used for transcription with an environment variable:
 
    `WHISPER_MODEL_ID=Xenova/whisper-base.en npm start`
 
-Priority order is: environment variable first, then `package.json`, then built-in default.
+You can also tune runtime options (useful for higher models):
+
+- `WHISPER_DEVICE=webgpu` for GPU acceleration when available
+- `WHISPER_DTYPE=q4` for 4-bit quantized weights (lower memory)
+- `WHISPER_QUANTIZED=true|false` to prefer quantized or full-precision loading
+
+Example:
+
+`WHISPER_MODEL_ID=Xenova/whisper-small.en WHISPER_DEVICE=webgpu WHISPER_DTYPE=q4 WHISPER_QUANTIZED=true npm start`
+
+If `WHISPER_MODEL_ID` is not set, the app falls back to the built-in default in [src/shared/constants.js](src/shared/constants.js).
 
 ## Required macOS Permissions
 
