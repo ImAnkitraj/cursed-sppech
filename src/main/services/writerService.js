@@ -35,6 +35,11 @@ function withPermissionMessage(baseMessage) {
 class WriterService {
   constructor(activeAppAdapter) {
     this.activeAppAdapter = activeAppAdapter;
+    this.streamVersion = 0;
+  }
+
+  cancelActiveStream() {
+    this.streamVersion += 1;
   }
 
   async insert(text) {
@@ -57,9 +62,19 @@ class WriterService {
     }
 
     try {
+      const operationVersion = this.streamVersion;
       const chunks = splitTextForStreaming(text, WRITER.STREAM_CHUNK_LENGTH);
       for (const chunk of chunks) {
+        if (operationVersion !== this.streamVersion) {
+          return { ok: false, cancelled: true, error: 'Write cancelled.' };
+        }
+
         await this.activeAppAdapter.pasteIntoActiveApp(chunk);
+
+        if (operationVersion !== this.streamVersion) {
+          return { ok: false, cancelled: true, error: 'Write cancelled.' };
+        }
+
         await sleep(WRITER.STREAM_CHUNK_DELAY_MS);
       }
 

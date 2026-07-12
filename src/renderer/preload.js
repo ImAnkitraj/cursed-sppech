@@ -11,6 +11,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onPushToTalkStop: (handler) => {
     ipcRenderer.on('push-to-talk-stop', handler);
   },
+  onPushToTalkCancel: (handler) => {
+    ipcRenderer.on('push-to-talk-cancel', handler);
+  },
   onStatusUpdate: (handler) => {
     ipcRenderer.on('status-update', (_event, payload) => {
       handler(payload);

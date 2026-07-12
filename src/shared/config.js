@@ -21,7 +21,6 @@ function getConfiguredWhisperModel() {
   if (typeof envModel === 'string' && envModel.trim()) {
     return envModel.trim();
   }
-
   return ASR.MODEL_ID;
 }
 

@@ -1,6 +1,7 @@
 const CHANNELS = {
   PUSH_TO_TALK_START: 'push-to-talk-start',
   PUSH_TO_TALK_STOP: 'push-to-talk-stop',
+  PUSH_TO_TALK_CANCEL: 'push-to-talk-cancel',
   STATUS_UPDATE: 'status-update'
 };
 

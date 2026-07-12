@@ -8,6 +8,7 @@ let recordedChunks = [];
 let recordedSampleCount = 0;
 let flushTimer = null;
 let transcribeQueue = Promise.resolve();
+let operationVersion = 0;
 
 const LIVE_FLUSH_MS = 1800;
 const MIN_FLUSH_SAMPLES = 12000;
@@ -70,23 +71,47 @@ function takeBufferedChunks(force) {
   return chunks;
 }
 
-function enqueueTranscription(floatSamples16k) {
+function enqueueTranscription(floatSamples16k, enqueueVersion) {
   transcribeQueue = transcribeQueue
     .then(async () => {
+      if (enqueueVersion !== operationVersion) {
+        return;
+      }
+
       await reportStatus('transcribing', 'Transcribing audio chunk...');
       const result = await window.electronAPI.transcribeAudio(Array.from(floatSamples16k));
+
+      if (enqueueVersion !== operationVersion) {
+        return;
+      }
+
       if (!result.ok || !result.text || !result.text.trim()) {
         if (!result.ok && result.error) {
           console.error('[Dictation] Transcription error:', result.error);
           await reportStatus('error', `Transcription failed: ${result.error}`, true);
         } else {
-          await reportStatus('recording', 'Listening...');
+          if (isListening && enqueueVersion === operationVersion) {
+            await reportStatus('recording', 'Listening...');
+          }
         }
+        return;
+      }
+
+      if (enqueueVersion !== operationVersion) {
         return;
       }
 
       await reportStatus('writing', 'Typing into active app...');
       const writeResult = await window.electronAPI.insertIntoActiveAppStream(result.text.trim());
+
+      if (enqueueVersion !== operationVersion) {
+        return;
+      }
+
+      if (writeResult.cancelled) {
+        return;
+      }
+
       if (!writeResult.ok && writeResult.error) {
         console.error('[Dictation] Insert error:', writeResult.error);
         await reportStatus('error', `Write failed: ${writeResult.error}`, true);
@@ -117,7 +142,8 @@ async function flushBufferedAudio(force) {
 
   const merged = mergeChunks(chunks);
   const resampled = resampleTo16k(merged, audioContext.sampleRate);
-  await enqueueTranscription(resampled);
+  const enqueueVersion = operationVersion;
+  await enqueueTranscription(resampled, enqueueVersion);
 }
 
 async function beginRecording() {
@@ -133,6 +159,7 @@ async function beginRecording() {
   muteNode.gain.value = 0;
   recordedChunks = [];
   recordedSampleCount = 0;
+  operationVersion += 1;
 
   scriptNode.onaudioprocess = (event) => {
     const input = event.inputBuffer.getChannelData(0);
@@ -189,6 +216,13 @@ async function cleanup() {
   isListening = false;
 }
 
+async function emergencyCancel() {
+  operationVersion += 1;
+  isListening = false;
+  await cleanup();
+  await reportStatus('idle', 'Cancelled');
+}
+
 async function stopAndTranscribe() {
   if (!isListening) {
     return;
@@ -230,5 +264,14 @@ window.electronAPI.onPushToTalkStop(async () => {
   } catch {
     await cleanup();
     await reportStatus('error', 'Failed while stopping transcription', true);
+  }
+});
+
+window.electronAPI.onPushToTalkCancel(async () => {
+  try {
+    await emergencyCancel();
+  } catch {
+    await cleanup();
+    await reportStatus('error', 'Failed to cancel active operation', true);
   }
 });

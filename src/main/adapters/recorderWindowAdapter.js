@@ -32,6 +32,10 @@ class RecorderWindowAdapter {
     this.send(CHANNELS.PUSH_TO_TALK_STOP);
   }
 
+  notifyPushToTalkCancel() {
+    this.send(CHANNELS.PUSH_TO_TALK_CANCEL);
+  }
+
   send(channel) {
     if (!this.window || this.window.isDestroyed()) {
       return;

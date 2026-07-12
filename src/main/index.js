@@ -50,6 +50,12 @@ function setupBackgroundApp() {
     onShiftUp: () => {
       overlayWindow.setListeningActive(false);
       recorderWindow.notifyPushToTalkStop();
+    },
+    onDoubleShift: () => {
+      overlayWindow.setListeningActive(false);
+      writerService.cancelActiveStream();
+      recorderWindow.notifyPushToTalkCancel();
+      statusService.set(STATUS.IDLE, 'Cancelled');
     }
   });
 }
